@@ -7,7 +7,7 @@ const C = {
   green: "#526b45", pale: "#e9e3d6", yellow: "#f4d56d", line: "#d8d0c1"
 };
 const font = (weight = 500, family = "Bricolage Grotesque") => `${weight} ${family === "Caveat" ? 82 : 62}px ${family}, Arial, sans-serif`;
-function canvas(bg = C.paper) {
+export function canvas(bg = C.paper) {
   const c = document.createElement("canvas"); c.width = PW; c.height = PH;
   const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, PW, PH);
   // Fine paper flecks, deliberately subtle so text stays crisp.
@@ -18,18 +18,18 @@ function canvas(bg = C.paper) {
   }
   return [c, g];
 }
-function text(g, value, x, y, size, color = C.ink, weight = 500, family = "Bricolage Grotesque", align = "left") {
+export function text(g, value, x, y, size, color = C.ink, weight = 500, family = "Bricolage Grotesque", align = "left") {
   g.font = `${weight} ${size}px ${family}, Arial, sans-serif`; g.fillStyle = color; g.textAlign = align; g.fillText(value, x, y);
 }
 function lines(g, arr, x, y, size, color = C.ink, line = 1.35, weight = 400) {
   arr.forEach((s, i) => text(g, s, x, y + i * size * line, size, color, weight));
 }
-function tag(g, value, x = 88, y = 125) {
+export function tag(g, value, x = 88, y = 125) {
   text(g, value.toUpperCase(), x, y, 25, C.muted, 700);
   g.fillStyle = C.blue; g.fillRect(x, y + 25, 48, 5);
 }
-function number(g, n) { text(g, String(n).padStart(2, "0"), 1110, 1500, 26, C.muted, 600, "Bricolage", "right"); }
-function footer(g, value) { text(g, value.toUpperCase(), 88, 1510, 19, C.muted, 600); }
+export function number(g, n) { text(g, String(n).padStart(2, "0"), 1110, 1500, 26, C.muted, 600, "Bricolage", "right"); }
+export function footer(g, value) { text(g, value.toUpperCase(), 88, 1510, 19, C.muted, 600); }
 function pill(g, label, x, y, w) {
   g.fillStyle = "#ebe6db"; g.beginPath(); g.roundRect(x, y, w, 54, 27); g.fill();
   text(g, label, x + w / 2, y + 35, 23, C.ink, 600, "Bricolage", "center");
@@ -103,21 +103,21 @@ function casheer() {
   footer(g,"03 — Making money habits easier to see."); number(g,5); return c;
 }
 function interests() {
-  const [c,g] = canvas(); tag(g,"05 / WHAT I LIKE WORKING ON");
+  const [c,g] = canvas(); tag(g,"06 / WHAT I LIKE WORKING ON");
   text(g,"Curious by",88,420,112,C.ink,700); text(g,"default.",88,560,144,C.blue,700,"Caveat");
   const items=[["01","Frontend development","interfaces that feel good"],["02","UI / UX","clarity over clutter"],["03","Backend development","the logic behind it all"],["04","Creative experiments","trying things just to see"]];
   items.forEach((it,i)=>{const y=720+i*155; g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(88,y+42);g.lineTo(1110,y+42);g.stroke(); text(g,it[0],95,y,24,C.blue,700); text(g,it[1],190,y,42,C.ink,700); text(g,it[2],190,y+48,26,C.muted,400,"Caveat");});
   text(g,"nice details matter!",1090,1400,38,C.green,600,"Caveat","right");
-  footer(g,"The process is part of the fun."); number(g,6); return c;
+  footer(g,"The process is part of the fun."); number(g,10); return c;
 }
 function contact() {
-  const [c,g] = canvas(); tag(g,"06 / THE LAST PAGE (FOR NOW)");
+  const [c,g] = canvas(); tag(g,"07 / THE LAST PAGE (FOR NOW)");
   text(g,"Have a good",88,480,104,C.ink,700); text(g,"one?",88,620,154,C.blue,700,"Caveat");
   lines(g,["I'm always happy to talk about interesting ideas,","collaborations, or opportunities to build something useful."],90,790,38,C.ink,1.45,400);
   g.fillStyle="#eae5d9";g.beginPath();g.roundRect(88,1030,1024,250,24);g.fill();
   text(g,"LET'S CONNECT",130,1100,23,C.muted,700); text(g,"hello@example.com  ↗",130,1180,47,C.blue,700); text(g,"Replace this with your email address.",130,1230,22,C.muted,400);
   text(g,"☺",970,1400,115,C.green,500); text(g,"Thanks for flipping through.",88,1410,38,C.ink,600,"Caveat");
-  footer(g,"Made with curiosity, and a lot of tabs open."); number(g,7); return c;
+  footer(g,"Made with curiosity, and a lot of tabs open."); number(g,11); return c;
 }
 function endpaper() { const [c,g]=canvas("#ffffff"); g.strokeStyle="#d8d0c1";g.lineWidth=3;for(let y=140;y<1500;y+=56){g.beginPath();g.moveTo(90,y);g.lineTo(1110,y);g.stroke();} number(g,8); return c; }
 function quietPage() { const [c,g]=canvas(); text(g,"MORE SOON",90,250,25,C.muted,700); number(g,9); return c; }
@@ -150,7 +150,7 @@ function mobilePage(label, pageNo, title, subtitle, paragraphs = [], chips = [])
   number(g, pageNo);
   return c;
 }
-function wrap(g, value, x, y, size, color, weight, maxWidth) {
+export function wrap(g, value, x, y, size, color, weight, maxWidth) {
   g.font = `${weight} ${size}px Bricolage Grotesque, Arial, sans-serif`;
   g.fillStyle = color;
   g.textAlign = "left";
@@ -191,8 +191,8 @@ function mobileIntro() {
   footer(g, "A WORK IN PROGRESS, JUST LIKE ME."); number(g, 2); return c;
 }
 function mobileFarmOne() {
-  const [c,g] = canvas(); tag(g, "02 / FEATURED PROJECT", 76, 118);
-  text(g, "01", 76, 285, 34, C.blue, 700);
+  const [c,g] = canvas(); tag(g, "04 / FEATURED PROJECT", 76, 118);
+  text(g, "02", 76, 285, 34, C.blue, 700);
   text(g, "FarmWise", 76, 470, 112, C.ink, 800);
   wrap(g, "Practical farming guidance, made easier to access.", 76, 565, 54, C.green, 600, 950);
   mockWindow(g, 76, 730, 1048, 470, "farmwise / dashboard");
@@ -201,10 +201,10 @@ function mobileFarmOne() {
   text(g, "CROP HEALTH", 620, 870, 26, C.muted, 700);
   text(g, "Get crop guidance", 620, 950, 36, C.green, 700);
   wrap(g, "A web platform built to support Nigerian smallholder farmers.", 76, 1320, 48, C.ink, 400, 1000);
-  footer(g, "FARMWISE  /  OVERVIEW"); number(g, 3); return c;
+  footer(g, "FARMWISE  /  OVERVIEW"); number(g, 6); return c;
 }
 function mobileFarmTwo() {
-  return mobilePage("02 / FEATURED PROJECT", 4, "What it does", "FarmWise brings three useful tools together:", [
+  return mobilePage("04 / FEATURED PROJECT", 7, "What it does", "FarmWise brings three useful tools together:", [
     "Local weather forecasts, including current conditions and a five-day outlook.",
     "AI-powered crop disease checks from uploaded plant images, with follow-up chat.",
     "Practical guidance on planting, soil, spacing, watering, fertiliser and harvesting."
@@ -250,7 +250,7 @@ function mobileCasheerTwo() {
   ], ["React", "Tailwind CSS", "Supabase", "Recharts"]);
 }
 function mobileInterests() {
-  return mobilePage("05 / WHAT I LIKE", 9, "Curious by default.", "Things I enjoy working on:", [
+  return mobilePage("06 / WHAT I LIKE", 10, "Curious by default.", "Things I enjoy working on:", [
     "Frontend development, building interfaces that feel clear and enjoyable.",
     "UI and UX, making digital experiences easier to understand.",
     "Backend development, learning the logic behind the interface.",
@@ -258,7 +258,7 @@ function mobileInterests() {
   ]);
 }
 function mobileContact() {
-  return mobilePage("06 / THE LAST PAGE (FOR NOW)", 10, "Let's connect.", "I'm happy to talk about interesting ideas, collaborations, or opportunities to build something useful.", [
+  return mobilePage("07 / THE LAST PAGE (FOR NOW)", 11, "Let's connect.", "I'm happy to talk about interesting ideas, collaborations, or opportunities to build something useful.", [
     "Email: hello@example.com",
     "Thanks for taking the time to flip through my work."
   ]);

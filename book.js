@@ -1,32 +1,45 @@
+import { LinearFilter } from "three";
 import { LeafThrough } from "leafthrough";
 import { paint, mobilePaint } from "./pages.js";
+import { coverCanvas, drawCover, animatePage } from "./cover.js";
+import { makeIntro } from "./intro.js";
+import { makeDemoPage, makeWhyPage, EDIBLE_URL } from "./edible.js";
+import { makeFolioPage, makeFolioWhyPage, FOLIO_URL } from "./folio.js";
+import { demoControls } from "./demo.js";
+import { contents } from "./contents.js";
 
 const $ = (id) => document.getElementById(id);
 const isMobileBook = window.matchMedia("(max-width: 759px)").matches;
-const desktopPageOrder = ["cover", "inside", "one", "two", "three", "four", "five", "six", "seven", "backcover"];
-const mobilePageOrder = ["cover", "inside", "farmOne", "farmTwo", "vyceOne", "vyceTwo", "casheerOne", "casheerTwo", "interests", "contact", "backcover"];
-const pageOrder = isMobileBook ? mobilePageOrder : desktopPageOrder;
-const pageArt = isMobileBook ? mobilePaint : paint;
-const pageAlt = { cover:"Front cover, Praise's portfolio", inside:"Introduction", one:"FarmWise project", two:"Vyce project", three:"Casheer project", four:"Interests and skills", five:"Contact information", six:"Closing note", seven:"Endpaper", backcover:"Back cover" };
-const mobileAlt = { cover:"Front cover, Praise's portfolio", blank:"Blank facing page", inside:"Introduction", farmOne:"FarmWise project overview", farmTwo:"FarmWise features and technology", vyceOne:"Vyce project overview", vyceTwo:"Vyce shopping experience and technology", casheerOne:"Casheer project overview", casheerTwo:"Casheer contribution and technology", interests:"Interests and skills", contact:"Contact information", endpaper:"Closing note", backcover:"Back cover" };
+const pageOrder = ["cover", "inside", "contents", "edibleDemo", "edibleWhy", "farmOne", "farmTwo", "folioDemo", "folioWhy", "interests", "contact", "backcover"];
+const art = isMobileBook ? mobilePaint : paint;
+const pageArt = { ...art, contents, farmOne:mobilePaint.farmOne, farmTwo:mobilePaint.farmTwo,
+  interests:isMobileBook ? mobilePaint.interests : paint.four, contact:isMobileBook ? mobilePaint.contact : paint.five };
+const pageAlt = { cover:"Front cover, Praise's portfolio", inside:"Introduction", contents:"Contents", edibleDemo:"Edible, shown running on a phone", edibleWhy:"Why Praise built Edible", folioDemo:"Folio, shown running on a phone", folioWhy:"Why Praise built Folio", farmOne:"FarmWise project overview", farmTwo:"FarmWise features and technology", interests:"Interests and skills", contact:"Contact information", backcover:"Back cover" };
 const pageText = {
-  cover:"Praise, a little book of work", inside:"A small collection of projects, experiments and things I enjoy building.",
-  one:"FarmWise, agricultural advisory platform for Nigerian smallholder farmers.", two:"Vyce, Django gymwear store with product categories, accounts and cart.",
-  three:"Casheer, group AI expense tracker. Frontend UI and UX, testing and documentation.", four:"Frontend development, UI and UX, backend development and creative experiments.", five:"Get in touch about projects and collaborations.",
+  cover:"Praise, a little book of work",
+  inside:"Hey, I'm Praise. I'm a software engineering graduate and developer based in Abuja who enjoys turning ideas into useful, thoughtful digital experiences. I like clean interfaces, playful details, and figuring out how things work. This is a small collection of projects and experiments I've worked on.",
+  contents:"Contents, in the order I built them: Edible, FarmWise, Folio, Shelfie, Waitlist.",
+  edibleDemo:"Edible. Turn your groceries into meal plans.",
+  edibleWhy:"Why I built it. I'd just started going to the gym and wanted to eat properly. But I was tired of opening ChatGPT, typing out everything in my house and asking for a meal plan. So I thought, that's the problem. Let me build it. How it works: snap your receipt or paste your list, pick how you eat, get a meal plan from what you bought.",
+  folioDemo:"Folio. Know what your NGX portfolio is really worth.",
+  folioWhy:"Why I built it. Around mid-year I started investing more, but I didn't really understand dividends: when they'd come, or how much I'd get. My broker app, Meritrade, only showed my stocks. So I built Folio: stocks and dividends in one dashboard, plus a view of what my portfolio could earn me in the years ahead. How it works: upload your Meristem contract notes, see your stocks and dividends together, project your income for the years ahead.",
   farmOne:"FarmWise project overview, a web platform for Nigerian smallholder farmers.", farmTwo:"FarmWise features, including weather forecasts, crop disease checks and practical farming guidance.",
-  vyceOne:"Vyce project overview, a Django-powered gymwear store.", vyceTwo:"Vyce shopping features, including product categories, product details, accounts and cart functionality.",
-  casheerOne:"Casheer project overview, an AI expense-tracking group project.", casheerTwo:"Casheer contribution, frontend UI and UX, testing and documentation.",
-  interests:"Interests including frontend development, UI and UX, backend development and creative experiments.", contact:"Contact information and closing note.", endpaper:"A closing note about future work."
+  interests:"Interests including frontend development, UI and UX, backend development and creative experiments.", contact:"Contact information."
 };
 // Phones paint their pages once, so wait for the fonts first.
 if (isMobileBook) await Promise.all(["400", "800"].map(w => `${w} 62px "Bricolage Grotesque"`).concat('600 62px Caveat').map(f => document.fonts.load(f))).catch(() => {});
-const pages = pageOrder.map(key => ({ src:pageArt[key](), alt:(isMobileBook ? mobileAlt[key] : pageAlt[key]) || key, text:pageText[key] || "" }));
+const intro = makeIntro(isMobileBook);
+await Promise.all(['400 40px "Bricolage Grotesque"', '800 40px "Bricolage Grotesque"', '600 40px Caveat'].map(f => document.fonts.load(f))).catch(() => {});
+const demoPage = await makeDemoPage(), whyPage = makeWhyPage();
+const folioPage = await makeFolioPage(), folioWhyPage = makeFolioWhyPage();
+const moving = { cover:coverCanvas, inside:intro.canvas, edibleDemo:demoPage, edibleWhy:whyPage, folioDemo:folioPage, folioWhy:folioWhyPage };
+const pages = pageOrder.map(key => ({ src:moving[key] || pageArt[key](), alt:pageAlt[key] || key, text:pageText[key] || "" }));
 const root = $("book-stage");
 // Desktop's approved initial cover position is retained exactly.
 if (!isMobileBook && window.matchMedia("(min-width: 760px) and (orientation: landscape)").matches) root.dataset.closedSide = "front";
 const magazine = new LeafThrough(root, {
   pages, pageAspect:1600/1200, layout:isMobileBook ? "single" : "auto",
-  spreadQuery:"(min-width: 760px) and (orientation: landscape)", startPage:0, loop:false, bleed:true, preload:Infinity,
+  spreadQuery:"(min-width: 760px) and (orientation: landscape)", startPage:0, loop:false, maxPixelRatio:2, bleed:true, preload:Infinity,
   paper:{grain:true,grainStrength:0.13,wrinkles:0.85,bulge:0.9,showThrough:0,inkGloss:0.12,roughness:0.78,metalness:0,backColor:"#ffffff",sheetGap:0.00045},
   motion:{speed:1,curl:1,dragDistance:0.9,commitThreshold:0.16,maxTilt:38,jitter:true,hoverLift:0.025,reducedMotion:"auto"},
   interaction:{drag:true,click:true,hold:true,hover:true,keyboard:"global"},
@@ -36,6 +49,24 @@ const magazine = new LeafThrough(root, {
     motion:{speed:1,curl:1,dragDistance:1.1,commitThreshold:0.12,maxTilt:30,jitter:true,reducedMotion:"auto"}
   })
 });
+animatePage(magazine, coverCanvas, drawCover, () => magazine.page===0);
+// Keep pages sharp: the library's shrunken texture copies (mipmaps) blur small text.
+window.setInterval(() => {
+  const engine = magazine.view?.engine;
+  for (const sheet of engine?.sheets ?? []) {
+    for (const { value } of Object.values(sheet.uniforms)) {
+      if (!value?.isTexture || !(value.image?.width >= 1200) || value.minFilter === LinearFilter) continue;
+      value.minFilter = LinearFilter; value.generateMipmaps = false;
+      value.dispose(); value.needsUpdate = true; engine.wake();
+    }
+  }
+}, 500);
+
+// Is page number `index` on screen right now?
+const showing = (index) => () => isMobileBook ? magazine.page===index : (magazine.visiblePages || [magazine.page]).includes(index);
+animatePage(magazine, intro.canvas, intro.draw, showing(1));
+demoControls(magazine, () => showing(3)() || showing(4)(), { name:"Edible", url:EDIBLE_URL, video:"edible" });
+demoControls(magazine, () => showing(7)() || showing(8)(), { name:"Folio", url:FOLIO_URL, video:"folio" });
 function updateControls(detail={}) {
   const visible=detail.visiblePages || magazine.visiblePages || [magazine.page];
   const first=isMobileBook ? magazine.page : Math.min(...visible), last=isMobileBook ? magazine.page : Math.max(...visible), total=detail.pageCount || magazine.pageCount || pages.length;
