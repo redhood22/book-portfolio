@@ -103,21 +103,21 @@ function casheer() {
   footer(g,"03 — Making money habits easier to see."); number(g,5); return c;
 }
 function interests() {
-  const [c,g] = canvas(); tag(g,"06 / WHAT I LIKE WORKING ON");
+  const [c,g] = canvas(); tag(g,"07 / WHAT I LIKE WORKING ON");
   text(g,"Curious by",88,420,112,C.ink,700); text(g,"default.",88,560,144,C.blue,700,"Caveat");
   const items=[["01","Frontend development","interfaces that feel good"],["02","UI / UX","clarity over clutter"],["03","Backend development","the logic behind it all"],["04","Creative experiments","trying things just to see"]];
-  items.forEach((it,i)=>{const y=720+i*155; g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(88,y+42);g.lineTo(1110,y+42);g.stroke(); text(g,it[0],95,y,24,C.blue,700); text(g,it[1],190,y,42,C.ink,700); text(g,it[2],190,y+48,26,C.muted,400,"Caveat");});
+  items.forEach((it,i)=>{const y=720+i*155; g.strokeStyle=C.line;g.lineWidth=2;g.beginPath();g.moveTo(88,y+80);g.lineTo(1110,y+80);g.stroke(); text(g,it[0],95,y,24,C.blue,700); text(g,it[1],190,y,42,C.ink,700); text(g,it[2],190,y+48,26,C.muted,400,"Caveat");});
   text(g,"nice details matter!",1090,1400,38,C.green,600,"Caveat","right");
-  footer(g,"The process is part of the fun."); number(g,10); return c;
+  footer(g,"The process is part of the fun."); number(g,12); return c;
 }
 function contact() {
-  const [c,g] = canvas(); tag(g,"07 / THE LAST PAGE (FOR NOW)");
+  const [c,g] = canvas(); tag(g,"08 / THE LAST PAGE (FOR NOW)");
   text(g,"Have a good",88,480,104,C.ink,700); text(g,"one?",88,620,154,C.blue,700,"Caveat");
   lines(g,["I'm always happy to talk about interesting ideas,","collaborations, or opportunities to build something useful."],90,790,38,C.ink,1.45,400);
   g.fillStyle="#eae5d9";g.beginPath();g.roundRect(88,1030,1024,250,24);g.fill();
-  text(g,"LET'S CONNECT",130,1100,23,C.muted,700); text(g,"hello@example.com  ↗",130,1180,47,C.blue,700); text(g,"Replace this with your email address.",130,1230,22,C.muted,400);
+  text(g,"LET'S CONNECT",130,1100,23,C.muted,700); text(g,"praisenlemchukwu@gmail.com",130,1195,47,C.blue,700);
   text(g,"☺",970,1400,115,C.green,500); text(g,"Thanks for flipping through.",88,1410,38,C.ink,600,"Caveat");
-  footer(g,"Made with curiosity, and a lot of tabs open."); number(g,11); return c;
+  footer(g,"Made with curiosity, and a lot of tabs open."); number(g,13); return c;
 }
 function endpaper() { const [c,g]=canvas("#ffffff"); g.strokeStyle="#d8d0c1";g.lineWidth=3;for(let y=140;y<1500;y+=56){g.beginPath();g.moveTo(90,y);g.lineTo(1110,y);g.stroke();} number(g,8); return c; }
 function quietPage() { const [c,g]=canvas(); text(g,"MORE SOON",90,250,25,C.muted,700); number(g,9); return c; }
@@ -250,7 +250,7 @@ function mobileCasheerTwo() {
   ], ["React", "Tailwind CSS", "Supabase", "Recharts"]);
 }
 function mobileInterests() {
-  return mobilePage("06 / WHAT I LIKE", 10, "Curious by default.", "Things I enjoy working on:", [
+  return mobilePage("07 / WHAT I LIKE", 12, "Curious by default.", "Things I enjoy working on:", [
     "Frontend development, building interfaces that feel clear and enjoyable.",
     "UI and UX, making digital experiences easier to understand.",
     "Backend development, learning the logic behind the interface.",
@@ -258,8 +258,8 @@ function mobileInterests() {
   ]);
 }
 function mobileContact() {
-  return mobilePage("07 / THE LAST PAGE (FOR NOW)", 11, "Let's connect.", "I'm happy to talk about interesting ideas, collaborations, or opportunities to build something useful.", [
-    "Email: hello@example.com",
+  return mobilePage("08 / THE LAST PAGE (FOR NOW)", 13, "Let's connect.", "I'm happy to talk about interesting ideas, collaborations, or opportunities to build something useful.", [
+    "Email: praisenlemchukwu@gmail.com",
     "Thanks for taking the time to flip through my work."
   ]);
 }

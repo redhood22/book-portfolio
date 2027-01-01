@@ -44,8 +44,8 @@ function bell(g) {
   g.beginPath(); g.arc(0, 44, 14, 0, Math.PI); g.fill();
   g.beginPath(); g.arc(0, -57, 9, 0, Math.PI * 2); g.fill();
 }
-function sticky(g, x, y, w, h, lines, size) {
-  g.save(); g.translate(x, y); g.rotate(0.07);
+function sticky(g, x, y, w, h, lines, size, turn = 0.07) {
+  g.save(); g.translate(x, y); g.rotate(turn);
   g.shadowColor = "rgba(30,25,15,.28)"; g.shadowBlur = 18; g.shadowOffsetY = 10;
   g.fillStyle = YELLOW; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = "transparent";
   lines.forEach((line, i) => text(g, line, 0, size * .3 + (i - (lines.length - 1) / 2) * size * .95, size, INK, 600, "Caveat", "center"));
@@ -97,7 +97,7 @@ export function makeFolioWhyPage() {
     text(g, String(i + 1), 112, top, 42, "#fff", 700, "Bricolage Grotesque", "center");
     text(g, label, 176, top, 44, INK, 500);
   });
-  sticky(g, 865, 1412, 430, 96, ["know your worth"], 58);
+  sticky(g, 615, 1401, 900, 124, ["PS: works with Meristem contract notes, including", "Meritrade trades. More brokers coming soon."], 46, 0.018);
   footer(g, "Folio  /  the story"); number(g, 9);
   return art;
 }

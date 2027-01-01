@@ -3,8 +3,9 @@ export function demoControls(magazine, isShowing, { name, url, video }) {
   const nav = document.querySelector('nav[aria-label="Book controls"]');
   const bar = document.createElement("div");
   bar.className = "bar demo-bar"; bar.hidden = true;
-  bar.innerHTML = `<button type="button" class="pill main">Watch demo</button><a class="pill" href="${url}" target="_blank" rel="noopener">Try it live ↗</a>`;
+  bar.innerHTML = `${video ? '<button type="button" class="pill main">Watch demo</button>' : ""}<a class="pill" href="${url}" target="_blank" rel="noopener">Try it live ↗</a>`;
   nav.append(bar);
+  if (!video) { window.setInterval(() => { bar.hidden = !isShowing(); }, 200); return; }
 
   const dialog = document.createElement("dialog");
   dialog.className = "demo-dialog"; dialog.setAttribute("aria-label", `${name} demo`);
